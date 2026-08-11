@@ -12,17 +12,9 @@ from backend.models.emotion import get_emotion_model
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     print("=" * 60)
-    print(" [SILENT CO-DRIVER] Warm loading AI models...")
+    print(" [SILENT CO-DRIVER] Engine Ready. Servicing http://127.0.0.1:8000")
     print("=" * 60)
-    # Warm load models into GPU/RAM at startup to avoid per-request latency
-    try:
-        get_stt_model()
-        get_emotion_model()
-        print("[SILENT CO-DRIVER] All Hugging Face models ready.")
-    except Exception as e:
-        print(f"[SILENT CO-DRIVER] Model pre-warming warning: {e}. Models will load on-demand.")
     yield
-    print("Shutting down Silent Co-Driver Engine.")
 
 app = FastAPI(
     title="The Silent Co-Driver API",
