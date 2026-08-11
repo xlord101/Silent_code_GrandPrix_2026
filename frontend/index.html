@@ -57,6 +57,14 @@
         </div>
 
         <form id="analysis-form" class="upload-form">
+          <!-- Real Radio Call Selection -->
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label for="radio-select">Select Real Driver Radio Call (F1 Live CDN)</label>
+            <select id="radio-select" style="width: 100%; padding: 10px 12px; background: rgba(0, 0, 0, 0.4); border: 1px solid var(--panel-border); border-radius: 8px; color: var(--text-main); font-family: var(--font-mono); font-size: 0.82rem;">
+              <option value="">-- Load or Upload Custom Below --</option>
+            </select>
+          </div>
+
           <!-- Dropzone -->
           <div class="dropzone" id="dropzone">
             <input type="file" id="audio-input" accept="audio/*" class="file-input">

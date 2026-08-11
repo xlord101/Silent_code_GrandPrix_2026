@@ -98,23 +98,56 @@ async def get_laptimes(driver: str):
         "laps": csv_laps
     }
 
+@router.get("/radio/{driver}")
+async def get_team_radio(driver: str):
+    driver_number = DRIVER_MAP.get(driver.upper(), 1)
+    url = f"https://api.openf1.org/v1/team_radio?session_key=9157&driver_number={driver_number}"
+    try:
+        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+        with urllib.request.urlopen(req, timeout=4) as response:
+            raw_data = json.loads(response.read().decode())
+            recordings = []
+            for item in raw_data:
+                rec_url = item.get("recording_url")
+                if rec_url:
+                    recordings.append({
+                        "driver": driver.upper(),
+                        "date": item.get("date"),
+                        "recording_url": rec_url
+                    })
+            return recordings
+    except Exception as e:
+        print(f"[OpenF1] Error fetching radio for {driver}: {e}")
+        return []
+
 @router.post("/analyze")
 async def analyze_audio(
-    audio_file: UploadFile = File(...),
+    audio_file: Optional[UploadFile] = File(None),
+    recording_url: Optional[str] = Form(None),
     lap_number: Optional[int] = Form(34),
     driver: Optional[str] = Form("VER")
 ):
-    if not audio_file.filename:
-        raise HTTPException(status_code=400, detail="No audio file provided.")
+    if not audio_file and not recording_url:
+        raise HTTPException(status_code=400, detail="Provide either audio_file or recording_url.")
 
-    # Save audio temporarily
-    ext = os.path.splitext(audio_file.filename)[1] or ".wav"
-    with tempfile.NamedTemporaryFile(delete=False, suffix=ext) as temp_file:
-        content = await audio_file.read()
-        temp_file.write(content)
-        temp_path = temp_file.name
-
+    temp_path = None
     try:
+        if audio_file:
+            # Save audio temporarily
+            ext = os.path.splitext(audio_file.filename)[1] or ".wav"
+            with tempfile.NamedTemporaryFile(delete=False, suffix=ext) as temp_file:
+                content = await audio_file.read()
+                temp_file.write(content)
+                temp_path = temp_file.name
+        else:
+            # Download audio from F1 Live CDN
+            ext = ".mp3"
+            with tempfile.NamedTemporaryFile(delete=False, suffix=ext) as temp_file:
+                req = urllib.request.Request(recording_url, headers={'User-Agent': 'Mozilla/5.0'})
+                with urllib.request.urlopen(req, timeout=8) as response:
+                    temp_file.write(response.read())
+                temp_path = temp_file.name
+
         # Run STT & SER
         stt_model = get_stt_model()
         emotion_model = get_emotion_model()

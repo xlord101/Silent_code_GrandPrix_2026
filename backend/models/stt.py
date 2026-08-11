@@ -15,7 +15,16 @@ class STTModel:
 
     def transcribe(self, audio_path: str) -> str:
         """Transcribe speech in an audio file to text."""
-        result = self.pipe(audio_path)
+        import soundfile as sf
+        try:
+            data, samplerate = sf.read(audio_path)
+            if len(data.shape) > 1:
+                data = data.mean(axis=1) # Convert stereo to mono
+            result = self.pipe({"array": data, "sampling_rate": samplerate}, return_timestamps=True)
+        except Exception as e:
+            print(f"[STTModel] soundfile read fallback to direct pipeline: {e}")
+            result = self.pipe(audio_path, return_timestamps=True)
+            
         if isinstance(result, dict) and "text" in result:
             return result["text"].strip()
         return str(result).strip()

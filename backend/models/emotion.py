@@ -25,7 +25,15 @@ class EmotionModel:
 
     def detect_emotion(self, audio_path: str) -> dict:
         """Classify emotional state from audio signal tone & pitch."""
-        raw_results = self.pipe(audio_path)
+        import soundfile as sf
+        try:
+            data, samplerate = sf.read(audio_path)
+            if len(data.shape) > 1:
+                data = data.mean(axis=1) # Convert stereo to mono
+            raw_results = self.pipe({"array": data, "sampling_rate": samplerate})
+        except Exception as e:
+            print(f"[EmotionModel] soundfile read fallback to direct pipeline: {e}")
+            raw_results = self.pipe(audio_path)
         
         # Sort scores descending
         all_scores = []

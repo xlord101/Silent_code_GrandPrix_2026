@@ -35,14 +35,30 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const lapInput = document.getElementById("lap-input");
   const driverInput = document.getElementById("driver-input");
+  const radioSelect = document.getElementById("radio-select");
 
-  // Initialize Lap-Time Chart
+  // Initialize Lap-Time Chart & Radio Selection
   initChart();
   loadLapData("VER");
+  loadRadioList("VER");
 
   // Driver Change listener
   driverInput.addEventListener("change", (e) => {
     loadLapData(e.target.value);
+    loadRadioList(e.target.value);
+  });
+
+  // Radio Select listener
+  radioSelect.addEventListener("change", (e) => {
+    const url = e.target.value;
+    if (url) {
+      selectedFile = null;
+      fileNameDisplay.textContent = "F1 Live Radio Clip Selected";
+      audioPreview.src = url;
+      playerContainer.classList.remove("hidden");
+      // Pick a random lap from the active range (e.g. 30-36) or default to 34 for stress correlation demo
+      lapInput.value = 34;
+    }
   });
 
   // File Upload Handlers
@@ -148,8 +164,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Form Submission
   analysisForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (!selectedFile) {
-      alert("Please select or upload a driver radio audio file first.");
+    
+    const recordingUrl = radioSelect.value;
+    if (!selectedFile && !recordingUrl) {
+      alert("Please upload a driver radio audio file or select an F1 CDN radio call first.");
       return;
     }
 
@@ -157,7 +175,11 @@ document.addEventListener("DOMContentLoaded", () => {
     setLoadingState(true);
 
     const formData = new FormData();
-    formData.append("audio_file", selectedFile);
+    if (selectedFile) {
+      formData.append("audio_file", selectedFile);
+    } else {
+      formData.append("recording_url", recordingUrl);
+    }
     formData.append("lap_number", lapInput.value || 34);
     formData.append("driver", driverInput.value || "VER");
 
@@ -357,5 +379,36 @@ document.addEventListener("DOMContentLoaded", () => {
     lapChart.data.datasets[0].pointBackgroundColor = pointColors;
     lapChart.data.datasets[0].pointRadius = pointRadii;
     lapChart.update();
+  }
+
+  async function loadRadioList(driver) {
+    try {
+      const res = await fetch(`/api/radio/${driver}`);
+      if (!res.ok) return;
+      const data = await res.json();
+
+      // Clear previous options except default placeholder
+      radioSelect.innerHTML = '<option value="">-- Load or Upload Custom Below --</option>';
+
+      data.forEach(item => {
+        const option = document.createElement("option");
+        option.value = item.recording_url;
+        
+        // Parse date for cleaner display: e.g. 2023-09-03T12:58:03 -> 12:58:03
+        let timeLabel = item.date;
+        try {
+          const parts = item.date.split("T");
+          if (parts.length > 1) {
+            timeLabel = parts[1].split(".")[0];
+          }
+        } catch (e) {}
+
+        option.textContent = `Radio - ${timeLabel}`;
+        radioSelect.appendChild(option);
+      });
+
+    } catch (err) {
+      console.warn("Could not load radio list:", err);
+    }
   }
 });
