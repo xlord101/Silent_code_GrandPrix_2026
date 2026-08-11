@@ -9,5 +9,5 @@ if __name__ == "__main__":
     print("\nStarting server at http://localhost:8000...")
     print("Open http://localhost:8000 in your browser to access the dashboard.\n")
     
-    uvicorn.run("backend.main:app", host="127.0.0.1", port=8000, reload=True)
+    uvicorn.run("backend.main:app", host="127.0.0.1", port=8000, reload=False)
 
