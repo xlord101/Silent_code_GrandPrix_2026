@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Silent Co-Driver | AI Voice Stress & Telemetry Engine</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+  <!-- Background decorative grid & glow -->
+  <div class="bg-grid"></div>
+  <div class="glow-orb red-orb"></div>
+  <div class="glow-orb blue-orb"></div>
+
+  <div class="app-container">
+
+    <!-- Top Navigation Header -->
+    <header class="navbar">
+      <div class="brand">
+        <div class="racing-bar"></div>
+        <div class="brand-text">
+          <h1>SILENT CO-DRIVER <span class="badge-tag">HUGGING FACE AI</span></h1>
+          <p class="subtitle">AUTOMATED DRIVER RADIO STRESS ANALYSIS & LAP PERFORMANCE CORRELATION</p>
+        </div>
+      </div>
+      <div class="header-status">
+        <div class="driver-pill">
+          <span class="driver-code">MAX VERSTAPPEN</span>
+          <span class="car-num">#1</span>
+        </div>
+        <div class="system-status">
+          <span class="status-dot green-pulse"></span>
+          <span>HF MODELS READY</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Layout -->
+    <main class="dashboard-grid">
+
+      <!-- Left Column: Input & Radio Controls -->
+      <section class="card input-card">
+        <div class="card-header">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          <h2>TEAM RADIO INGESTION</h2>
+        </div>
+
+        <form id="analysis-form" class="upload-form">
+          <!-- Dropzone -->
+          <div class="dropzone" id="dropzone">
+            <input type="file" id="audio-input" accept="audio/*" class="file-input">
+            <div class="dropzone-content">
+              <div class="upload-icon">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <p class="drop-text">Drag & drop driver radio call (.wav / .mp3)</p>
+              <span class="browse-btn">Choose Audio File</span>
+              <span class="selected-file-name" id="file-name">No file selected</span>
+            </div>
+          </div>
+
+          <!-- Controls Grid -->
+          <div class="form-row">
+            <div class="form-group">
+              <label for="lap-input">Target Lap Number</label>
+              <input type="number" id="lap-input" value="34" min="1" max="50">
+            </div>
+
+            <div class="form-group">
+              <label for="driver-input">Driver Code</label>
+              <select id="driver-input">
+                <option value="VER">VER - Verstappen</option>
+                <option value="HAM">HAM - Hamilton</option>
+                <option value="NOR">NOR - Norris</option>
+                <option value="LEC">LEC - Leclerc</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Quick Test Preset Radio Clips -->
+          <div class="preset-section">
+            <label class="preset-label">Quick Demo Radio Presets:</label>
+            <div class="preset-buttons">
+              <button type="button" class="preset-btn" data-preset="sample1">📻 Box Box (Stressed)</button>
+              <button type="button" class="preset-btn" data-preset="sample2">📻 Tire Delta (Calm)</button>
+              <button type="button" class="preset-btn" data-preset="sample3">📻 Traffic Outrage (Frustrated)</button>
+            </div>
+          </div>
+
+          <!-- Audio Player Preview -->
+          <div class="audio-player-container hidden" id="player-container">
+            <label>Audio Preview:</label>
+            <audio id="audio-preview" controls class="custom-audio-player"></audio>
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" class="submit-btn" id="analyze-btn">
+            <span class="btn-text">RUN HF STT & EMOTION ANALYSIS</span>
+            <div class="spinner hidden" id="spinner"></div>
+          </button>
+        </form>
+      </section>
+
+      <!-- Right Column: AI Analysis & Telemetry Overview -->
+      <section class="dashboard-right">
+
+        <!-- Top Analysis Summary -->
+        <div class="card result-card">
+          <div class="card-header">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            <h2>RADIO CALL ANALYSIS & TONE EVALUATION</h2>
+            <div id="processing-badge" class="badge-status idle">READY</div>
+          </div>
+
+          <div class="result-grid">
+            
+            <!-- STT Transcript Box -->
+            <div class="result-box transcript-box">
+              <div class="box-title">
+                <span>WHISPER SPEECH TRANSCRIPT</span>
+                <span class="model-tag">openai/whisper-small</span>
+              </div>
+              <blockquote id="transcript-text" class="transcript-quote">
+                "Upload a radio clip and run analysis to generate live driver transcript..."
+              </blockquote>
+            </div>
+
+            <!-- SER Stress Badge & Confidence -->
+            <div class="result-box emotion-box">
+              <div class="box-title">
+                <span>VOICE TONE / STRESS LABEL</span>
+                <span class="model-tag">wav2vec2-lg-xlsr</span>
+              </div>
+              
+              <div class="emotion-badge-container">
+                <div id="emotion-badge" class="emotion-badge calm">
+                  <span id="emotion-icon">🟢</span>
+                  <span id="emotion-label">READY</span>
+                </div>
+                <div class="confidence-wrapper">
+                  <span class="conf-label">Confidence:</span>
+                  <span id="confidence-val" class="conf-val">0%</span>
+                </div>
+              </div>
+
+              <!-- Emotion Probability Breakdown Bars -->
+              <div class="bars-container" id="bars-container">
+                <div class="bar-row">
+                  <span class="bar-name">Stressed</span>
+                  <div class="bar-bg"><div class="bar-fill red" id="bar-stressed" style="width: 0%;"></div></div>
+                  <span class="bar-pct" id="pct-stressed">0%</span>
+                </div>
+                <div class="bar-row">
+                  <span class="bar-name">Calm</span>
+                  <div class="bar-bg"><div class="bar-fill green" id="bar-calm" style="width: 0%;"></div></div>
+                  <span class="bar-pct" id="pct-calm">0%</span>
+                </div>
+                <div class="bar-row">
+                  <span class="bar-name">Tired</span>
+                  <div class="bar-bg"><div class="bar-fill yellow" id="bar-tired" style="width: 0%;"></div></div>
+                  <span class="bar-pct" id="pct-tired">0%</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Telemetry Delta Highlight Bar -->
+          <div class="delta-bar" id="delta-bar">
+            <div class="delta-info">
+              <span class="delta-label">LAP PERFORMANCE CORRELATION:</span>
+              <span id="delta-text" class="delta-text">Awaiting radio call analysis...</span>
+            </div>
+            <div class="telemetry-pills">
+              <div class="tel-pill"><span class="label">Lap Time:</span> <strong id="tel-laptime">--</strong></div>
+              <div class="tel-pill"><span class="label">Avg Lap:</span> <strong id="tel-avglap">--</strong></div>
+              <div class="tel-pill"><span class="label">Speed Trap:</span> <strong id="tel-speed">-- km/h</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Telemetry & Lap-Time Chart -->
+        <div class="card chart-card">
+          <div class="card-header">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <h2>RACE SESSION LAP-TIME & CORRELATION CURVE</h2>
+          </div>
+          <div class="chart-container">
+            <canvas id="lapChart"></canvas>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>The Silent Co-Driver &bull; Powered by Hugging Face Transformers & FastF1/OpenF1 Telemetry &bull; Grand Prix Hackathon</p>
+    </footer>
+
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
