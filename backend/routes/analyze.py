@@ -7,6 +7,7 @@ from typing import Optional
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException
 from backend.models.stt import get_stt_model
 from backend.models.emotion import get_emotion_model
+from backend.models.sentiment import get_sentiment_model
 
 router = APIRouter()
 
@@ -151,9 +152,13 @@ async def analyze_audio(
         # Run STT & SER
         stt_model = get_stt_model()
         emotion_model = get_emotion_model()
+        sentiment_model = get_sentiment_model()
 
         transcript = stt_model.transcribe(temp_path)
         emotion_res = emotion_model.detect_emotion(temp_path)
+
+        # Run Text Sentiment Analysis
+        sentiment_res = sentiment_model.analyze_sentiment(transcript)
 
         # Context calculation from lap times
         laps = fetch_openf1_laps(driver)
@@ -213,9 +218,10 @@ async def analyze_audio(
 
         return {
             "status": "success",
-            "filename": audio_file.filename,
+            "filename": audio_file.filename if audio_file else "CDN_Audio",
             "transcript": transcript or "(No audible speech detected)",
             "emotion": emotion_res,
+            "text_sentiment": sentiment_res,
             "lap_number": lap_number,
             "lap_time_context": lap_context
         }
