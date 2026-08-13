@@ -21,6 +21,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const emotionLabel = document.getElementById("emotion-label");
   const confidenceVal = document.getElementById("confidence-val");
 
+  const mismatchFlagContainer = document.getElementById("mismatch-flag-container");
+  const mismatchText = document.getElementById("mismatch-text");
+
   const barStressed = document.getElementById("bar-stressed");
   const barCalm = document.getElementById("bar-calm");
   const barTired = document.getElementById("bar-tired");
@@ -267,6 +270,20 @@ document.addEventListener("DOMContentLoaded", () => {
     pctStressed.textContent = `${sPct}%`;
     pctCalm.textContent = `${cPct}%`;
     pctTired.textContent = `${tPct}%`;
+
+    // Cross-check text sentiment
+    const sentiment = data.text_sentiment || { label: "neutral" };
+    const sentimentLabel = sentiment.label.toLowerCase();
+
+    if (label === "stressed" && (sentimentLabel === "neutral" || sentimentLabel === "positive")) {
+      mismatchFlagContainer.classList.remove("hidden");
+      mismatchText.textContent = `Tone suggests stress, words seem ${sentimentLabel}`;
+    } else if (label === "calm" && sentimentLabel === "negative") {
+      mismatchFlagContainer.classList.remove("hidden");
+      mismatchText.textContent = `Tone seems calm, but words are negative`;
+    } else {
+      mismatchFlagContainer.classList.add("hidden");
+    }
 
     // 4. Telemetry Context
     const ctx = data.lap_time_context || {};

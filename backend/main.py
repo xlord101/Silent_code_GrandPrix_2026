@@ -8,12 +8,17 @@ from fastapi.responses import FileResponse
 from backend.routes import analyze
 from backend.models.stt import get_stt_model
 from backend.models.emotion import get_emotion_model
+from backend.models.sentiment import get_sentiment_model
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     print("=" * 60)
     print(" [SILENT CO-DRIVER] Engine Ready. Servicing http://127.0.0.1:8000")
     print("=" * 60)
+    # Pre-load models at startup
+    get_stt_model()
+    get_emotion_model()
+    get_sentiment_model()
     yield
 
 app = FastAPI(

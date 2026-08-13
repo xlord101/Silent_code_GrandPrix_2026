@@ -515,6 +515,25 @@ body {
   color: var(--neon-cyan);
 }
 
+/* Mismatch Flag */
+.mismatch-flag-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 184, 0, 0.1);
+  border: 1px solid var(--amber-yellow);
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--amber-yellow);
+}
+
+.mismatch-icon {
+  font-size: 1rem;
+}
+
 /* Bars */
 .bars-container {
   display: flex;

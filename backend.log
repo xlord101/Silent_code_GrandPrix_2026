@@ -1,0 +1,43 @@
+INFO:     Started server process [141293]
+INFO:     Waiting for application startup.
+============================================================
+ [SILENT CO-DRIVER] Engine Ready. Servicing http://127.0.0.1:8000
+============================================================
+[STTModel] Loading Whisper model 'openai/whisper-small' on device=-1...
+Loading weights:   0%|          | 0/479 [00:00<?, ?it/s]Loading weights:  36%|███▋      | 174/479 [00:00<00:00, 1733.23it/s]Loading weights:  73%|███████▎  | 348/479 [00:00<00:00, 1641.61it/s]Loading weights: 100%|██████████| 479/479 [00:00<00:00, 1917.93it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[STTModel] Loaded successfully.
+[EmotionModel] Loading SER model 'ehcalabres/wav2vec2-lg-xlsr-en-speech-emotion-recognition' on device=-1...
+Loading weights:   0%|          | 0/422 [00:00<?, ?it/s]Loading weights:  43%|████▎     | 180/422 [00:00<00:00, 1796.31it/s]Loading weights:  85%|████████▌ | 360/422 [00:00<00:00, 1752.12it/s]Loading weights: 100%|██████████| 422/422 [00:00<00:00, 1822.04it/s]
+[transformers] [1mWav2Vec2ForSequenceClassification LOAD REPORT[0m from: ehcalabres/wav2vec2-lg-xlsr-en-speech-emotion-recognition
+Key                      | Status     |
+-------------------------+------------+-
+classifier.dense.bias    | UNEXPECTED |
+classifier.output.bias   | UNEXPECTED |
+classifier.dense.weight  | UNEXPECTED |
+classifier.output.weight | UNEXPECTED |
+classifier.bias          | MISSING    |
+classifier.weight        | MISSING    |
+projector.weight         | MISSING    |
+projector.bias           | MISSING    |
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+[EmotionModel] Loaded successfully.
+[SentimentModel] Loading Text Sentiment model 'distilbert-base-uncased-finetuned-sst-2-english' on device=-1...
+Loading weights:   0%|          | 0/104 [00:00<?, ?it/s]Loading weights: 100%|██████████| 104/104 [00:00<00:00, 1917.95it/s]
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+[transformers] Using custom `forced_decoder_ids` from the (generation) config. This is deprecated in favor of the `task` and `language` flags/config options.
+[transformers] Transcription using a multilingual Whisper will default to language detection followed by transcription instead of translation to English. This might be a breaking change for your use case. If you want to instead always translate your audio to English, make sure to pass `language='en'`. See https://github.com/huggingface/transformers/pull/28687 for more details.
+[transformers] A custom logits processor of type <class 'transformers.generation.logits_process.SuppressTokensLogitsProcessor'> has been passed to `.generate()`, but it was also created in `.generate()`, given its parameterization. The custom <class 'transformers.generation.logits_process.SuppressTokensLogitsProcessor'> will take precedence. Please check the docstring of <class 'transformers.generation.logits_process.SuppressTokensLogitsProcessor'> to see related `.generate()` flags.
+[transformers] A custom logits processor of type <class 'transformers.generation.logits_process.SuppressTokensAtBeginLogitsProcessor'> has been passed to `.generate()`, but it was also created in `.generate()`, given its parameterization. The custom <class 'transformers.generation.logits_process.SuppressTokensAtBeginLogitsProcessor'> will take precedence. Please check the docstring of <class 'transformers.generation.logits_process.SuppressTokensAtBeginLogitsProcessor'> to see related `.generate()` flags.
+[transformers] Whisper did not predict an ending timestamp, which can happen if audio is cut off in the middle of a word. Also make sure WhisperTimeStampLogitsProcessor was used during generation.
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer WhisperTokenizer. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+[SentimentModel] Loaded successfully.
+INFO:     127.0.0.1:53948 - "POST /api/analyze HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [141293]
